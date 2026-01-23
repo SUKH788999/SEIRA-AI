@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 # Environment variables
 TOKEN = os.getenv("BOT_TOKEN")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_API_KEY = os.getenv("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")
 openai.api_key = OPENAI_API_KEY
 
 # /start command
