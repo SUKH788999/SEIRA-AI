@@ -1,38 +1,37 @@
 import os
 import openai
 from telegram import Update
-from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
+from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
 
-# Telegram aur OpenAI keys
 TOKEN = os.getenv("BOT_TOKEN")
-openai.api_key = os.getenv("OPENAI_API_KEY")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+openai.api_key = OPENAI_API_KEY
 
-# Start command
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("Bot is online ✅")
+    await update.message.reply_text("Bot is online ✅. Ab aap bas message type karo.")
 
-# Chat command
-async def ask(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    user_message = " ".join(context.args)
-    if not user_message:
-        await update.message.reply_text("Please type your question after /ask")
+async def reply_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_text = update.message.text
+    if not user_text:
         return
+    
+    try:
+        response = openai.ChatCompletion.create(
+            model="gpt-3.5-turbo",
+            messages=[{"role": "user", "content": user_text}]
+        )
+        answer = response.choices[0].message.content
+    except:
+        answer = "Sorry, kuch problem ho gayi 🤖"
 
-    response = openai.ChatCompletion.create(
-        model="gpt-3.5-turbo",
-        messages=[{"role": "user", "content": user_message}]
-    )
-    reply = response.choices[0].message.content
-    await update.message.reply_text(reply)
+    await update.message.reply_text(answer)
 
 def main():
     app = Application.builder().token(TOKEN).build()
-
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("ask", ask))
-
+    app.add_handler(MessageHandler(filters.TEXT & (~filters.COMMAND), reply_message))
     print("Bot started...")
-    app.run_polling(allowed_updates=None)
+    app.run_polling()
 
 if __name__ == "__main__":
     main()
